@@ -1,0 +1,1 @@
+# odoo20-technical-course

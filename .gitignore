@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Course: local editor/runtime data
+code-server/
+.DS_Store
+.idea/
+.vscode/

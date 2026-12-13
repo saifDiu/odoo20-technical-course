@@ -1,0 +1,47 @@
+# Odoo 20 Technical Course - development environment
+#   Odoo    -> http://localhost:8030   (admin / admin)
+#   VS Code -> http://localhost:8440   (code-server, used to record live coding)
+name: odoo20-tech
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 5s
+      retries: 20
+
+  odoo:
+    image: odoo:20.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8030:8069"
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./custom_addons:/mnt/extra-addons
+      - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
+
+  vscode:
+    image: codercom/code-server:latest
+    restart: unless-stopped
+    ports:
+      - "8440:8080"
+    environment:
+      - PASSWORD=course
+    volumes:
+      - ./custom_addons:/home/coder/project/custom_addons
+      - ./code-server:/home/coder/.local/share/code-server
+
+volumes:
+  db-data:
+  odoo-data:
